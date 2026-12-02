@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::io;
 
-fn multiply_most_repeated_ids(id_list: &Vec<u32>, top: u32) -> u32 {
+fn multiply_repeated_ids(id_list: &Vec<u32>, top: usize) -> (u32, u32) {
     let mut id_count_map = HashMap::new();
 
     for id in id_list {
@@ -14,14 +14,17 @@ fn multiply_most_repeated_ids(id_list: &Vec<u32>, top: u32) -> u32 {
 
     vec.sort_by(sort_by_count);
 
-    let mut multiply = 1u32;
-    for _ in 0..top {
-        let last = vec.pop().unwrap();
-        dbg!(last);
-        multiply *= last.0;
+    let mut most_appearing_multiple = 1u32;
+    let mut least_appearing_multiple = 1u32;
+    let len = vec.len();
+    for n in 0..top {
+        let most_appearing = vec.get(len - n - 1).unwrap();
+        let least_appearing = vec.get(n).unwrap();
+        most_appearing_multiple *= most_appearing.0;
+        least_appearing_multiple *= least_appearing.0;
     }
 
-    multiply
+    (most_appearing_multiple, least_appearing_multiple)
 }
 
 fn main() -> io::Result<()> {
@@ -41,9 +44,9 @@ fn main() -> io::Result<()> {
         }
     }
 
-    let multiply = multiply_most_repeated_ids(&id_list, 3);
+    let (most, least) = multiply_repeated_ids(&id_list, 3);
 
-    println!("result={multiply}");
+    println!("most={most},least={least}");
 
     Ok(())
 }
